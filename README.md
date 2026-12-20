@@ -13,3 +13,9 @@ Open `game/index.html` in a browser (works offline; Three.js is vendored in `gam
 - Shift / Ctrl — throttle up / down
 - Space — brake
 - P — pause
+
+![make.fun](https://make.fun/badge/best-flight-game-20261219-1200.svg)
+![rank](https://make.fun/badge/best-flight-game-20261219-1200/yc-2016/valley-mail-run/rank.svg)
+![reward](https://make.fun/badge/best-flight-game-20261219-1200/yc-2016/valley-mail-run/reward.svg)
+
+Entered in [make.fun](https://make.fun/c/best-flight-game-20261219-1200).
