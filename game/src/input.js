@@ -70,7 +70,7 @@ export class Input {
 
   controls() {
     const k = this.keys;
-    const pitch = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);
+    const pitch = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
     const bank = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
     const throttle = (k.has('ShiftLeft') || k.has('ShiftRight') || k.has('KeyR') ? 1 : 0)
       - (k.has('ControlLeft') || k.has('ControlRight') || k.has('KeyF') ? 1 : 0);

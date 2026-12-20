@@ -449,7 +449,10 @@ class Game {
         if (pass.hit) this.onRingPassed(pass);
         else if (pass.miss && this.lastMissIndex !== pass.index) {
           this.lastMissIndex = pass.index;
-          this.hud.toast('GATE MISSED · CIRCLE BACK', 'bad', 1.65);
+          this.rings.markPassed(pass.index);
+          this.ringCount = this.rings.nextIndex;
+          this.hud.toast('GATE MISSED · NEXT GATE', 'bad', 1.65);
+          if (this.rings.nextIndex >= this.rings.count) this.phase = 'landing';
         }
       }
     }
