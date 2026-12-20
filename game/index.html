@@ -2,47 +2,125 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#102a35">
-  <title>Valley Mail Run — Golden Hour Air Post</title>
-  <style>
-    :root { color-scheme: dark; }
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    html, body {
-      margin: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #102a35;
-      color: #f8ecd2;
-      font-family: "Avenir Next", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
-    }
-    #flight-canvas {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-      touch-action: none;
-      outline: none;
-      cursor: default;
-      background: #102a35;
-    }
-    #screen-reader {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      margin: -1px;
-      padding: 0;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b102a">
+  <title>Canyon Mail Run</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <canvas id="flight-canvas" tabindex="0" aria-label="Valley Mail Run — fly the mail plane through numbered beacon rings and land at Golden Valley airstrip"></canvas>
-  <div id="screen-reader" aria-live="polite"></div>
+  <div id="gameRoot">
+    <canvas id="gameCanvas" aria-label="Canyon Mail Run — a sunset canyon mail flight game"></canvas>
+    <div class="screen-fx" aria-hidden="true"></div>
+
+    <section id="titleScreen" class="screen title-screen" aria-label="Title screen">
+      <div class="title-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> AIRMAIL ROUTE 03 &nbsp;·&nbsp; RED ROCK DISTRICT</div>
+        <h1>Canyon<br><span>Mail Run</span></h1>
+        <p class="tagline">Sunset is falling. The mail must fly.</p>
+        <p class="brief">Thread eight glowing beacons through the red-rock narrows, then bring the pouch home to the canyon-floor airstrip. Keep her fast, keep her level, and watch the walls.</p>
+        <div class="chips" aria-label="Mission details">
+          <span class="chip"><b>08</b> beacon rings</span>
+          <span class="chip"><b>1</b> canyon airstrip</span>
+          <span class="chip"><b>DUSK</b> low sun route</span>
+          <span class="chip"><b>1:52</b> twilight window</span>
+        </div>
+        <div class="start-row">
+          <button id="startButton" class="btn-primary" type="button">Start Flight <span>ENTER</span></button>
+          <div class="best-line"><span>LOCAL BEST</span><strong id="bestScoreTitle">—</strong></div>
+        </div>
+      </div>
+
+      <aside class="keys-card" aria-label="Controls">
+        <div class="keys-head"><span>FLIGHT CONTROLS</span><i>QUICK CARD</i></div>
+        <div class="key-grid">
+          <div><kbd>W</kbd><kbd>S</kbd><span>Pitch down / up</span></div>
+          <div><kbd>A</kbd><kbd>D</kbd><span>Bank left / right</span></div>
+          <div><kbd>Shift</kbd><kbd>Ctrl</kbd><span>Throttle up / down</span></div>
+          <div><kbd>G</kbd><span>Landing gear</span></div>
+          <div><kbd>Space</kbd><span>Flaps / air brake</span></div>
+          <div><kbd>P</kbd><kbd>M</kbd><span>Pause / mute</span></div>
+          <div><kbd>R</kbd><span>Restart leg</span></div>
+        </div>
+        <div class="keys-note">Gear down before touchdown. Hit the bright center of each beacon for a perfect +150.</div>
+      </aside>
+
+      <div class="title-foot">
+        <span>CANVAS 2D · NO NETWORK · SOUND ON</span>
+        <span class="scroll-hint">TAP START OR PRESS ENTER</span>
+      </div>
+    </section>
+
+    <section id="pauseScreen" class="screen modal-screen" hidden aria-label="Paused">
+      <div class="modal-card compact">
+        <div class="modal-kicker">FLIGHT HOLDING PATTERN</div>
+        <h2>Paused</h2>
+        <p>The canyon will wait a moment.</p>
+        <div class="modal-actions">
+          <button id="resumeButton" class="btn-primary" type="button">Resume <span>P</span></button>
+          <button id="restartFromPause" class="btn-ghost" type="button">Restart <span>R</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="endScreen" class="screen modal-screen" hidden aria-label="Flight result">
+      <div class="modal-card result-card">
+        <div class="result-top">
+          <div>
+            <div id="endKicker" class="modal-kicker">ROUTE COMPLETE</div>
+            <h2 id="endTitle">Mail Delivered</h2>
+            <p id="endSubtitle">Smooth touchdown on the canyon strip.</p>
+          </div>
+          <div class="grade-badge" id="endGrade">A</div>
+        </div>
+        <div class="stat-grid" id="endStats"></div>
+        <div class="breakdown" id="endBreakdown"></div>
+        <div class="total-row"><span>FINAL SCORE</span><strong id="endTotal">0</strong><em id="endBest"></em></div>
+        <div class="modal-actions">
+          <button id="endRestart" class="btn-primary" type="button">Fly Again <span>ENTER</span></button>
+          <span class="result-tip">Tip: G lowers the gear before the airstrip.</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="hud" class="hud" hidden aria-live="off">
+      <div class="hud-tl">
+        <div class="score-block">
+          <span class="hud-label">ROUTE 03 · MAIL SCORE</span>
+          <strong id="hudScore">0000</strong>
+        </div>
+        <div class="ring-block">
+          <span class="hud-label">BEACONS <b id="hudRingCount">0 / 8</b></span>
+          <div id="ringPips" class="ring-pips" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="hud-tr">
+        <span class="hud-label">TWILIGHT LEFT</span>
+        <strong id="hudTimer">01:52.0</strong>
+        <span id="hudSpeedTag" class="hud-sub">ON PACE</span>
+      </div>
+
+      <div id="guide" class="guide">
+        <span id="guideArrow" class="guide-arrow"></span>
+        <span id="guideText">NEXT · 01</span>
+        <span id="guideDist" class="guide-dist">0.8 KM</span>
+      </div>
+
+      <div id="hazard" class="hazard" hidden>STALL — LOWER THE NOSE</div>
+      <div id="toast" class="toast" hidden></div>
+
+      <div class="hud-hint" id="hudHint"><kbd>W</kbd><kbd>S</kbd> pitch &nbsp; <kbd>A</kbd><kbd>D</kbd> bank &nbsp; <kbd>Shift</kbd> throttle &nbsp; <kbd>G</kbd> gear &nbsp; <kbd>Space</kbd> flaps &nbsp; <kbd>R</kbd> restart</div>
+
+      <div class="instruments">
+        <div class="inst"><span>IAS</span><strong id="instSpeed">042</strong><i>kts</i></div>
+        <div class="inst"><span>ALT</span><strong id="instAlt">060</strong><i>ft</i></div>
+        <div class="inst"><span>HDG</span><strong id="instHdg">000</strong><i>°</i></div>
+        <div class="inst"><span>THR</span><div class="bar"><b id="instThrottle"></b></div><i id="instThrottleText">100%</i></div>
+        <div class="inst"><span>GEAR</span><strong id="instGear" class="gear-ind">UP</strong><i id="instFlaps">FLAPS 0</i></div>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>
